@@ -25,6 +25,8 @@
       --grey-bg: #E5E7EB;
       --brown: #7C2D12;
       --brown-bg: #FFEDD5;
+      --purple: #6D28D9;
+      --purple-bg: #EDE9FE;
       --radius-card: 18px;
       --radius-pill: 999px;
     }
@@ -212,6 +214,7 @@
     .bin-blue { background: var(--blue-bg); color: var(--blue); border-color: #BFDBFE; }
     .bin-grey { background: var(--grey-bg); color: var(--grey); border-color: #D1D5DB; }
     .bin-brown { background: var(--brown-bg); color: var(--brown); border-color: #FED7AA; }
+    .bin-purple { background: var(--purple-bg); color: var(--purple); border-color: #DDD6FE; }
 
     .kerbside-note {
       display: flex;
@@ -229,7 +232,6 @@
       align-items: center;
       gap: 8px;
       margin-top: 10px;
-      margin-bottom: 10px;
       font-size: 13px;
       font-weight: 600;
       color: var(--accent);
@@ -302,7 +304,6 @@
       color: var(--text-muted);
     }
 
-    /* Calendar Screen */
     .calendar-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -415,6 +416,7 @@
     .cal-dot.blue { background: var(--blue); }
     .cal-dot.grey { background: var(--grey); }
     .cal-dot.brown { background: var(--brown); }
+    .cal-dot.purple { background: var(--purple); }
 
     .selected-day-panel {
       background: var(--surface);
@@ -444,10 +446,6 @@
       font-size: 14px;
       cursor: pointer;
       list-style: none;
-    }
-
-    details.guide summary::-webkit-details-marker {
-      display: none;
     }
 
     .guide-grid {
@@ -491,33 +489,6 @@
     .site-footer a:hover {
       color: var(--accent);
       text-decoration: underline;
-    }
-
-    .admin-toast {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--accent-soft);
-      border: 1px solid #C6DDD1;
-      color: var(--accent);
-      font-size: 12px;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .admin-toast.visible {
-      display: flex;
-    }
-
-    .admin-toast button {
-      border: none;
-      background: transparent;
-      color: var(--accent);
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 12px;
     }
 
     .bottom-nav {
@@ -567,7 +538,7 @@
     <div class="wrap header-inner">
       <div>
         <h1 class="brand-title">Carmunnock Bin Schedule</h1>
-        <div class="brand-sub" id="headerDateSub">Sunday, 6 December 2026 · Carmunnock Village</div>
+        <div class="brand-sub" id="headerDateSub">Loading schedule...</div>
       </div>
       <span class="location-pill">
         <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
@@ -603,7 +574,6 @@
       </button>
     </div>
 
-    <!-- SCHEDULE VIEW -->
     <section id="view-schedule" class="view active">
       <section class="hero-card" aria-live="polite">
         <div class="eyebrow">
@@ -612,8 +582,8 @@
           </svg>
           Next Collection
         </div>
-        <h2 class="hero-date" id="heroDate">Monday, 7 December 2026</h2>
-        <div class="hero-countdown" id="heroCountdown">Tomorrow · Carmunnock Village</div>
+        <h2 class="hero-date" id="heroDate">-</h2>
+        <div class="hero-countdown" id="heroCountdown">-</div>
         <div class="bin-badges" id="heroBins"></div>
         <div id="heroSpecialNote"></div>
         <div class="kerbside-note">
@@ -631,12 +601,12 @@
         <button type="button" class="filter-chip" data-bin="blue">Blue</button>
         <button type="button" class="filter-chip" data-bin="grey">Grey</button>
         <button type="button" class="filter-chip" data-bin="brown">Brown</button>
+        <button type="button" class="filter-chip" data-bin="purple">Purple</button>
       </div>
 
       <div class="schedule-list" id="scheduleList"></div>
     </section>
 
-    <!-- CALENDAR VIEW -->
     <section id="view-calendar" class="view">
       <div class="calendar-card">
         <div class="cal-header">
@@ -698,18 +668,22 @@
         </div>
         <div class="guide-item">
           <span class="bin-badge bin-grey" style="padding: 4px 8px;">Grey</span>
-          <span><strong>Glass:</strong> Rinsed glass bottles and jars (lids removed).</span>
+          <span><strong>Glass / recycling stream:</strong> Glass bottles and jars or scheduled grey bin items.</span>
         </div>
         <div class="guide-item">
           <span class="bin-badge bin-brown" style="padding: 4px 8px;">Brown</span>
-          <span><strong>Garden &amp; organic:</strong> Leaves, trimmings, and food waste where applicable.</span>
+          <span><strong>Garden and organic:</strong> Leaves, trimmings, and food waste where applicable.</span>
+        </div>
+        <div class="guide-item">
+          <span class="bin-badge bin-purple" style="padding: 4px 8px;">Purple</span>
+          <span><strong>Thursday collection:</strong> Scheduled Thursday bin pickup.</span>
         </div>
       </div>
     </details>
 
     <footer class="site-footer">
       <span>Carmunnock village bin lookup</span>
-      <a href="/admin" id="adminLink">
+      <a href="/admin">
         <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 20h9" />
           <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
@@ -717,11 +691,6 @@
         Admin
       </a>
     </footer>
-
-    <div id="adminPreviewNotice" class="admin-toast" role="status">
-      <span><strong>Preview Mode:</strong> <code>/admin</code> is protected by Azure Static Web Apps auth when deployed live.</span>
-      <button type="button" id="closeAdminNoticeBtn" aria-label="Dismiss notice">Dismiss</button>
-    </div>
   </main>
 
   <nav class="bottom-nav" aria-label="Primary navigation">
@@ -754,32 +723,31 @@
       green: `<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v5"/><path d="M14 11v5"/>`,
       blue: `<path d="M7 19h10l2-5-4-7-3 2-3-2-4 7 2 5Z"/><path d="M12 9v10"/>`,
       grey: `<path d="M9 3h6l1 4v13a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V7l1-4Z"/><path d="M8 11h8"/>`,
-      brown: `<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>`
+      brown: `<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>`,
+      purple: `<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8"/><path d="M12 8v8"/>`
     };
 
     const BIN_META = {
-      green: { label: "Green Bin", shortLabel: "Green", className: "bin-green" },
-      blue: { label: "Blue Bin", shortLabel: "Blue", className: "bin-blue" },
-      grey: { label: "Grey Bin", shortLabel: "Grey", className: "bin-grey" },
-      brown: { label: "Brown Bin", shortLabel: "Brown", className: "bin-brown" }
+      green: { label: "Green Bin", className: "bin-green" },
+      blue: { label: "Blue Bin", className: "bin-blue" },
+      grey: { label: "Grey Bin", className: "bin-grey" },
+      brown: { label: "Brown Bin", className: "bin-brown" },
+      purple: { label: "Purple Bin", className: "bin-purple" }
     };
 
     const FALLBACK_COLLECTIONS = [
-      { date: "2026-12-07", bins: ["green", "blue"], note: "" },
-      { date: "2026-12-14", bins: ["grey", "brown"], note: "" },
-      { date: "2026-12-21", bins: ["green", "blue"], note: "" },
-      { date: "2026-12-28", bins: ["grey"], note: "Holiday week · Check festive schedule" },
-      { date: "2027-01-04", bins: ["green", "blue"], note: "" },
-      { date: "2027-01-11", bins: ["grey", "brown"], note: "" }
+      { date: "2026-12-06", bins: ["brown", "green"], note: "" },
+      { date: "2026-12-13", bins: ["grey"], note: "" },
+      { date: "2026-12-20", bins: ["brown"], note: "" },
+      { date: "2026-12-24", bins: ["purple"], note: "Thursday collection" },
+      { date: "2026-12-27", bins: ["green", "blue"], note: "" }
     ];
 
     let collections = [...FALLBACK_COLLECTIONS];
     let activeFilter = "all";
     let activeView = "schedule";
 
-    // Anchor reference date to Sunday, 6 December 2026 when running outside the collection window
-    const REFERENCE_TODAY = new Date(2026, 11, 6, 12, 0, 0);
-    const today = REFERENCE_TODAY;
+    const today = new Date();
     const todayIso = toLocalIso(today);
     let viewYear = today.getFullYear();
     let viewMonth = today.getMonth();
@@ -1035,17 +1003,6 @@
       renderCalendar();
     });
 
-    document.getElementById("adminLink").addEventListener("click", (e) => {
-      if (window.location.protocol === "about:" || window.location.hostname === "") {
-        e.preventDefault();
-        document.getElementById("adminPreviewNotice").classList.add("visible");
-      }
-    });
-
-    document.getElementById("closeAdminNoticeBtn").addEventListener("click", () => {
-      document.getElementById("adminPreviewNotice").classList.remove("visible");
-    });
-
     async function loadSchedule() {
       document.getElementById("headerDateSub").textContent =
         `${today.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} · Carmunnock Village`;
@@ -1059,7 +1016,7 @@
           }
         }
       } catch {
-        // Offline or sandbox preview fallback uses FALLBACK_COLLECTIONS
+        // Offline or local preview fallback uses FALLBACK_COLLECTIONS
       }
 
       renderSchedule();

@@ -20,6 +20,7 @@
       --blue: #1D4ED8;
       --grey: #374151;
       --brown: #7C2D12;
+      --purple: #6D28D9;
       --danger: #B91C1C;
     }
     * { box-sizing: border-box; }
@@ -92,8 +93,13 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       margin: 18px 0 14px;
+    }
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
     }
     .status-bar {
       padding: 10px 14px;
@@ -130,6 +136,19 @@
       align-items: center;
       gap: 10px;
     }
+    .day-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+    }
+    .day-pill.thu {
+      background: #EDE9FE;
+      color: var(--purple);
+    }
     input[type="date"], input[type="text"] {
       font-family: inherit;
       font-size: 14px;
@@ -148,18 +167,23 @@
     }
     .bin-toggles {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    @media (max-width: 560px) {
+      .bin-toggles {
+        grid-template-columns: repeat(3, 1fr);
+      }
     }
     .bin-check {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 9px 6px;
+      gap: 5px;
+      padding: 8px 6px;
       border-radius: 10px;
       border: 1.5px solid var(--border);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       user-select: none;
@@ -171,12 +195,46 @@
     .bin-check[data-bin="blue"].active { background: #DBEAFE; border-color: var(--blue); color: #1E3A8A; }
     .bin-check[data-bin="grey"].active { background: #E5E7EB; border-color: var(--grey); color: #111827; }
     .bin-check[data-bin="brown"].active { background: #FFEDD5; border-color: var(--brown); color: #431407; }
+    .bin-check[data-bin="purple"].active { background: #EDE9FE; border-color: var(--purple); color: #4C1D95; }
     .del-btn {
       color: var(--danger);
       border-color: #FECACA;
       background: #FEF2F2;
       padding: 6px 10px;
       font-size: 12px;
+    }
+    details.ref-panel summary {
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ref-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .ref-buttons {
+      display: flex;
+      gap: 8px;
+    }
+    pre.json-box {
+      margin: 0;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      overflow-x: auto;
+      max-height: 300px;
+      white-space: pre;
     }
     .sticky-save {
       position: fixed;
@@ -204,8 +262,8 @@
   <header>
     <div class="wrap header-inner">
       <div>
-        <h1>Carmunnock Schedule Admin</h1>
-        <div class="sub" id="userLabel">Checking session…</div>
+        <h1>Carmunnock Schedule Editor</h1>
+        <div class="sub" id="userLabel">Checking session...</div>
       </div>
       <div class="actions-top">
         <a href="/" class="link-btn">View Site</a>
@@ -216,18 +274,36 @@
 
   <main class="wrap">
     <div class="toolbar">
-      <button type="button" id="addWeekBtn">+ Add Next Monday (+7d)</button>
-      <button type="button" id="pruneOldBtn">Remove Past Dates</button>
+      <div class="toolbar-left">
+        <button type="button" id="addSundayBtn">+ Add Next Sunday</button>
+        <button type="button" id="addThuGlassBtn">+ Add Thursday (Purple)</button>
+      </div>
+      <button type="button" id="pruneOldBtn">Clear Past Dates</button>
     </div>
 
     <div id="statusBar" class="status-bar"></div>
     <div id="rowsContainer"></div>
+
+    <details class="card ref-panel" id="storedJsonDetails">
+      <summary>
+        <span>Current Stored JSON (Read-Only Reference)</span>
+        <span class="meta-note" id="storedCountBadge">0 items</span>
+      </summary>
+      <div class="ref-controls">
+        <span class="meta-note" id="storedJsonMeta">Not loaded yet</span>
+        <div class="ref-buttons">
+          <button type="button" id="refreshStoredJsonBtn">Refresh</button>
+          <button type="button" id="copyStoredToDraftBtn">Load into Editor</button>
+        </div>
+      </div>
+      <pre class="json-box" id="storedJsonPreview">Loading stored JSON...</pre>
+    </details>
   </main>
 
   <div class="sticky-save">
     <div class="wrap">
       <span class="meta-note" id="lastSavedText">Ready</span>
-      <button type="button" class="primary" id="saveBtn">Save Live Schedule</button>
+      <button type="button" class="primary" id="saveBtn">Save Schedule</button>
     </div>
   </div>
 
@@ -236,15 +312,80 @@
       { id: "green", label: "Green" },
       { id: "blue", label: "Blue" },
       { id: "grey", label: "Grey" },
-      { id: "brown", label: "Brown" }
+      { id: "brown", label: "Brown" },
+      { id: "purple", label: "Purple" }
     ];
 
     let collections = [];
+    let storedCollections = [];
 
     function showStatus(msg, isError = false) {
       const el = document.getElementById("statusBar");
       el.textContent = msg;
       el.className = "status-bar " + (isError ? "err" : "ok");
+    }
+
+    function toIsoUtc(dateObj) {
+      return dateObj.toISOString().slice(0, 10);
+    }
+
+    function getWeekdayLabel(iso) {
+      if (!iso) return "";
+      const d = new Date(iso + "T12:00:00Z");
+      return d.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" });
+    }
+
+    function nextSundayFrom(refIso) {
+      const base = refIso ? new Date(refIso + "T12:00:00Z") : new Date("2026-12-06T12:00:00Z");
+      const d = new Date(base);
+      d.setUTCDate(d.getUTCDate() + 7);
+      const day = d.getUTCDay();
+      const offsetToSunday = (7 - day) % 7;
+      d.setUTCDate(d.getUTCDate() + offsetToSunday);
+      return toIsoUtc(d);
+    }
+
+    function nextThursdayFrom(refIso) {
+      const base = refIso ? new Date(refIso + "T12:00:00Z") : new Date("2026-12-06T12:00:00Z");
+      const d = new Date(base);
+      const day = d.getUTCDay();
+      const offset = (4 - day + 7) % 7 || 7;
+      d.setUTCDate(d.getUTCDate() + offset);
+      return toIsoUtc(d);
+    }
+
+    function updateStoredReferenceView(payload) {
+      const previewEl = document.getElementById("storedJsonPreview");
+      const metaEl = document.getElementById("storedJsonMeta");
+      const countEl = document.getElementById("storedCountBadge");
+
+      const items = Array.isArray(payload?.collections) ? payload.collections : [];
+      storedCollections = JSON.parse(JSON.stringify(items));
+      countEl.textContent = `${items.length} ${items.length === 1 ? "item" : "items"}`;
+      previewEl.textContent = JSON.stringify(payload || { collections: [] }, null, 2);
+
+      if (payload?.updatedAt) {
+        const when = new Date(payload.updatedAt).toLocaleString("en-GB");
+        const who = payload.updatedBy ? ` by ${payload.updatedBy}` : "";
+        metaEl.textContent = `Updated ${when}${who}`;
+      } else {
+        metaEl.textContent = "Loaded from /api/schedule";
+      }
+    }
+
+    async function fetchStoredSchedule() {
+      const res = await fetch("/api/schedule", { cache: "no-store" });
+      const rawText = await res.text();
+      let data = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        throw new Error(`Invalid JSON from /api/schedule (HTTP ${res.status})`);
+      }
+      if (!res.ok) {
+        throw new Error(data.error || `Failed to load schedule (HTTP ${res.status})`);
+      }
+      return data;
     }
 
     function render() {
@@ -258,12 +399,28 @@
         const top = document.createElement("div");
         top.className = "card-top";
 
+        const leftGroup = document.createElement("div");
+        leftGroup.style.display = "flex";
+        leftGroup.style.alignItems = "center";
+        leftGroup.style.gap = "8px";
+
         const dateInput = document.createElement("input");
         dateInput.type = "date";
         dateInput.value = item.date;
+
+        const dayPill = document.createElement("span");
+        const dayName = getWeekdayLabel(item.date);
+        dayPill.className = "day-pill" + (dayName === "Thu" ? " thu" : "");
+        dayPill.textContent = dayName;
+
         dateInput.addEventListener("change", (e) => {
           collections[idx].date = e.target.value;
+          const updatedDay = getWeekdayLabel(e.target.value);
+          dayPill.textContent = updatedDay;
+          dayPill.className = "day-pill" + (updatedDay === "Thu" ? " thu" : "");
         });
+
+        leftGroup.append(dateInput, dayPill);
 
         const delBtn = document.createElement("button");
         delBtn.type = "button";
@@ -274,7 +431,7 @@
           render();
         });
 
-        top.append(dateInput, delBtn);
+        top.append(leftGroup, delBtn);
 
         const toggles = document.createElement("div");
         toggles.className = "bin-toggles";
@@ -303,7 +460,7 @@
 
         const noteInput = document.createElement("input");
         noteInput.type = "text";
-        noteInput.placeholder = "Optional note (e.g. Bank holiday shift)";
+        noteInput.placeholder = "Optional note (e.g. Thursday collection or festive shift)";
         noteInput.value = item.note || "";
         noteInput.addEventListener("input", (e) => {
           collections[idx].note = e.target.value;
@@ -314,33 +471,72 @@
       });
     }
 
-    document.getElementById("addWeekBtn").addEventListener("click", () => {
-      const sorted = [...collections].sort((a, b) => a.date.localeCompare(b.date));
-      const last = sorted[sorted.length - 1];
-      let nextDate = new Date().toISOString().slice(0, 10);
-      let nextBins = ["green", "blue"];
-
-      if (last && last.date) {
-        const d = new Date(last.date + "T12:00:00Z");
-        d.setUTCDate(d.getUTCDate() + 7);
-        nextDate = d.toISOString().slice(0, 10);
-        nextBins = last.bins.includes("green") ? ["grey", "brown"] : ["green", "blue"];
-      }
+    document.getElementById("addSundayBtn").addEventListener("click", () => {
+      const sundays = collections
+        .filter((c) => getWeekdayLabel(c.date) === "Sun")
+        .sort((a, b) => a.date.localeCompare(b.date));
+      const lastSunday = sundays[sundays.length - 1];
+      const nextDate = nextSundayFrom(lastSunday ? lastSunday.date : "2026-11-29");
+      const nextBins = lastSunday && lastSunday.bins.includes("green") ? ["grey", "brown"] : ["green", "blue"];
 
       collections.push({ date: nextDate, bins: nextBins, note: "" });
+      collections.sort((a, b) => a.date.localeCompare(b.date));
+      render();
+    });
+
+    document.getElementById("addThuGlassBtn").addEventListener("click", () => {
+      const sorted = [...collections].sort((a, b) => a.date.localeCompare(b.date));
+      const anchor = sorted.length ? sorted[sorted.length - 1].date : "2026-12-06";
+      const thuDate = nextThursdayFrom(anchor);
+
+      collections.push({
+        date: thuDate,
+        bins: ["purple"],
+        note: "Thursday collection"
+      });
+      collections.sort((a, b) => a.date.localeCompare(b.date));
       render();
     });
 
     document.getElementById("pruneOldBtn").addEventListener("click", () => {
-      const todayStr = new Date().toISOString().slice(0, 10);
+      const todayStr = toIsoUtc(new Date());
+      const pastCount = collections.filter((c) => c.date < todayStr).length;
+
+      if (pastCount === 0) {
+        showStatus("No past collection dates to clear.");
+        return;
+      }
+
+      const confirmed = window.confirm(
+        `Remove ${pastCount} past ${pastCount === 1 ? "date" : "dates"} before ${todayStr}?`
+      );
+      if (!confirmed) return;
+
       collections = collections.filter((c) => c.date >= todayStr);
       render();
+      showStatus(`Cleared ${pastCount} past ${pastCount === 1 ? "date" : "dates"} from draft.`);
+    });
+
+    document.getElementById("refreshStoredJsonBtn").addEventListener("click", async () => {
+      try {
+        const data = await fetchStoredSchedule();
+        updateStoredReferenceView(data);
+        showStatus("Refreshed stored JSON reference.");
+      } catch (err) {
+        showStatus(err.message, true);
+      }
+    });
+
+    document.getElementById("copyStoredToDraftBtn").addEventListener("click", () => {
+      collections = JSON.parse(JSON.stringify(storedCollections));
+      render();
+      showStatus("Loaded stored JSON items into draft editor.");
     });
 
     document.getElementById("saveBtn").addEventListener("click", async () => {
       const btn = document.getElementById("saveBtn");
       btn.disabled = true;
-      btn.textContent = "Saving…";
+      btn.textContent = "Saving...";
 
       try {
         const res = await fetch("/api/schedule", {
@@ -348,19 +544,26 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ collections })
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Save failed");
+        const rawText = await res.text();
+        let data = {};
+        try {
+          data = rawText ? JSON.parse(rawText) : {};
+        } catch {
+          throw new Error(`HTTP ${res.status}: ${rawText || "Empty response from server"}`);
+        }
+        if (!res.ok) throw new Error(data.error || `Save failed (HTTP ${res.status})`);
 
         collections = data.collections;
         render();
+        updateStoredReferenceView(data);
         document.getElementById("lastSavedText").textContent =
           "Saved " + new Date(data.updatedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-        showStatus("Live schedule updated.");
+        showStatus("Schedule updated.");
       } catch (err) {
         showStatus(err.message, true);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Save Live Schedule";
+        btn.textContent = "Save Schedule";
       }
     });
 
@@ -375,15 +578,17 @@
       } catch {}
 
       try {
-        const res = await fetch("/api/schedule");
-        const data = await res.json();
+        const data = await fetchStoredSchedule();
         collections = Array.isArray(data.collections) ? data.collections : [];
+        updateStoredReferenceView(data);
         if (data.updatedAt) {
           document.getElementById("lastSavedText").textContent =
             "Last updated " + new Date(data.updatedAt).toLocaleDateString("en-GB");
         }
         render();
       } catch (err) {
+        document.getElementById("storedJsonPreview").textContent = `Could not load stored JSON: ${err.message}`;
+        document.getElementById("storedJsonMeta").textContent = "Fetch failed";
         showStatus("Could not load current schedule.", true);
       }
     }

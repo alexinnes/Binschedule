@@ -1,80 +1,185 @@
-(() => {
-const TYPES = {Blue:"Paper and cardboard",Green:"General waste",Grey:"Cans and plastics",Brown:"Food and garden waste",Purple:"Glass"};
-const $ = s => document.querySelector(s);
-const pad = (n, l = 2) => String(n).padStart(l, "0");
-const key = d => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
-const norm = v => (v == null ? [] : [].concat(v)).map(s => String(s).trim()).filter(Boolean)
-  .map(s => s[0].toUpperCase() + s.slice(1).toLowerCase());
-const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
-const nextDay = dow => { const d = today(); d.setDate(d.getDate() + (dow - d.getDay() + 7) % 7); return d; };
-const fmt = (d, o) => d.toLocaleDateString("en-GB", o);
-const bin = (c, s) => `<span class="bin ${c.toLowerCase()}"${s ? ` style="--s:${s}px"` : ""} aria-hidden="true"></span>`;
-const label = b => b.map((x, i) => i ? x.toLowerCase() : x).join(" and ") + (b.length > 1 ? " bins" : " bin");
-const fatal = msg => {
-  $(".error")?.remove();
-  const e = document.createElement("div"); e.className = "error"; e.setAttribute("role", "alert");
-  e.innerHTML = `<p>${msg}</p><button type="button">Try again</button>`;
-  e.querySelector("button").onclick = load;
-  ($("main") || document.body).prepend(e);
+const { BlobServiceClient } = require("@azure/storage-blob");
+
+const CONTAINER_NAME = "binschedule";
+const BLOB_NAME = "schedule.json";
+const ALLOWED_BINS = new Set(["green", "blue", "grey", "brown", "purple"]);
+
+const DEFAULT_SCHEDULE = {
+  village: "Carmunnock",
+  postcode: "G76",
+  updatedAt: null,
+  updatedBy: null,
+  collections: [
+    { date: "2026-12-06", bins: ["brown", "green"], note: "" },
+    { date: "2026-12-13", bins: ["grey"], note: "" },
+    { date: "2026-12-20", bins: ["brown"], note: "" },
+    { date: "2026-12-24", bins: ["purple"], note: "Thursday collection" },
+    { date: "2026-12-27", bins: ["green", "blue"], note: "" }
+  ]
 };
 
-function card(sel, dow, hideIfEmpty) {
-  const el = $(sel), d = nextDay(dow), b = norm(S[key(d)]), n = Math.round((d - today()) / 864e5);
-  if (!b.length) {
-    if (hideIfEmpty) el.hidden = true;
-    else el.querySelector(".body").innerHTML = `<p class="none">No collection listed for ${fmt(d, {day:"numeric", month:"long"})}.</p>`;
-    return {el, d, b};
+function getClientPrincipal(req) {
+  const header = req.headers && req.headers["x-ms-client-principal"];
+  if (!header) return null;
+  try {
+    const decoded = Buffer.from(header, "base64").toString("utf8");
+    return JSON.parse(decoded);
+  } catch {
+    return null;
   }
-  el.hidden = false;
-  el.querySelector(".body").innerHTML =
-    `<p class="date">${n === 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`}<small>${fmt(d, {weekday:"long", day:"numeric", month:"long"})}</small></p>
-     <div class="what"><div class="icons">${b.map(c => bin(c)).join("")}</div>
-     <div><p class="name">${label(b)}</p><p class="desc">${b.map(c => TYPES[c] || c).join(", ")}</p></div></div>`;
-  return {el, d, b};
 }
 
-function home() {
-  const sun = card("#sunday", 0, false), all = [sun, card("#thursday", 4, true)];
-  const soonest = all.filter(c => c.b.length).sort((a, b) => a.d - b.d);
-  all.forEach(c => { c.el.classList.remove("hero"); c.el.style.order = 9; });
-  soonest.forEach((c, i) => c.el.style.order = i);
-  if (soonest[0]) soonest[0].el.classList.add("hero");
-  document.title = sun.b.length ? `Sunday Bin: ${sun.b.join(" & ")} - Carmunnock Bin Collection Reminder` : "Carmunnock Bin Collection Reminder";
-  $("#legend").closest("section").style.order = 20;
-  $("#legend").innerHTML = Object.entries(TYPES).map(([c, t]) =>
-    `<li>${bin(c)}<div><b>${c} bin</b><span>${t}${c === "Brown" ? ` (<a href="https://www.glasgow.gov.uk/gardenwaste">garden waste permit</a> required)` : ""}</span></div></li>`).join("");
+function isAdmin(principal) {
+  if (!principal || !Array.isArray(principal.userRoles)) return false;
+  return principal.userRoles.map((r) => String(r).toLowerCase()).includes("admin");
 }
 
-let month = today(); month.setDate(1);
-function calendar() {
-  const y = month.getFullYear(), m = month.getMonth(), last = new Date(y, m + 1, 0).getDate(), t = key(today()), now = today();
-  $("#month").textContent = fmt(month, {month:"long", year:"numeric"});
-  $("#today").hidden = y === now.getFullYear() && m === now.getMonth();
-  let cells = "", rows = "";
-  "Mon Tue Wed Thu Fri Sat Sun".split(" ").forEach(w => cells += `<span>${w}</span>`);
-  for (let i = 0; i < (month.getDay() + 6) % 7; i++) cells += `<div class="day blank"></div>`;
-  for (let d = 1; d <= last; d++) {
-    const dt = new Date(y, m, d), b = norm(S[key(dt)]);
-    cells += `<div class="day${key(dt) === t ? " today" : ""}"${b.length ? ` aria-label="${fmt(dt, {day:"numeric", month:"long"})}: ${label(b)}"` : ""}>${d}<i>${b.map(c => `<span class="dot ${c.toLowerCase()}"></span>`).join("")}</i></div>`;
-    if (b.length) rows += `<li><time>${fmt(dt, {weekday:"short", day:"numeric", month:"short"})}</time><span class="dots">${b.map(c => bin(c, 22)).join("")}</span><span>${label(b)}</span></li>`;
+function normalizeCollections(rawList) {
+  if (!Array.isArray(rawList)) {
+    throw new Error("Payload must include a 'collections' array.");
   }
-  $("#grid").innerHTML = cells;
-  $("#list").innerHTML = rows || `<li class="none">No collections listed this month.</li>`;
-}
 
-let S = {};
-function load() {
-  $(".error")?.remove();
-  fetch("bins.json", {cache:"no-cache"}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => {
-    S = j;
-    if ($("#sunday")) home();
-    if ($("#grid")) {
-      $("#prev").onclick = () => { month.setMonth(month.getMonth() - 1); calendar(); };
-      $("#next").onclick = () => { month.setMonth(month.getMonth() + 1); calendar(); };
-      $("#today").onclick = () => { month = today(); month.setDate(1); calendar(); };
-      calendar();
+  const byDate = new Map();
+
+  for (const item of rawList) {
+    if (!item || typeof item !== "object") {
+      throw new Error("Each collection item must be an object.");
     }
-  }).catch(() => fatal("Could not load the bin schedule. Check your connection, then try again."));
+
+    const dateStr = String(item.date || "").trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+      throw new Error(`Invalid date '${dateStr}'. Use YYYY-MM-DD.`);
+    }
+
+    const parsedDate = new Date(`${dateStr}T12:00:00Z`);
+    if (Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== dateStr) {
+      throw new Error(`Calendar date '${dateStr}' does not exist.`);
+    }
+
+    if (!Array.isArray(item.bins)) {
+      throw new Error(`Entry for ${dateStr} must have a 'bins' array.`);
+    }
+
+    const cleanBins = [...new Set(
+      item.bins
+        .map((b) => String(b || "").trim().toLowerCase())
+        .filter((b) => ALLOWED_BINS.has(b))
+    )];
+
+    const noteStr = typeof item.note === "string" ? item.note.trim().slice(0, 160) : "";
+
+    byDate.set(dateStr, {
+      date: dateStr,
+      bins: cleanBins,
+      note: noteStr
+    });
+  }
+
+  return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
-load();
-})();
+
+async function getBlockBlobClient(connStr) {
+  const blobServiceClient = BlobServiceClient.fromConnectionString(connStr);
+  const containerClient = blobServiceClient.getContainerClient(CONTAINER_NAME);
+  await containerClient.createIfNotExists();
+  return containerClient.getBlockBlobClient(BLOB_NAME);
+}
+
+async function readStoredSchedule(connStr) {
+  const blobClient = await getBlockBlobClient(connStr);
+  const exists = await blobClient.exists();
+  if (!exists) {
+    return { ...DEFAULT_SCHEDULE };
+  }
+
+  const downloadResponse = await blobClient.download();
+  const chunks = [];
+  for await (const chunk of downloadResponse.readableStreamBody) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  }
+  const rawJson = Buffer.concat(chunks).toString("utf8");
+  const parsed = JSON.parse(rawJson);
+
+  return {
+    village: parsed.village || "Carmunnock",
+    postcode: parsed.postcode || "G76",
+    updatedAt: parsed.updatedAt || null,
+    updatedBy: parsed.updatedBy || null,
+    collections: Array.isArray(parsed.collections) ? parsed.collections : []
+  };
+}
+
+async function writeStoredSchedule(connStr, payload) {
+  const blobClient = await getBlockBlobClient(connStr);
+  const body = JSON.stringify(payload, null, 2);
+  await blobClient.upload(body, Buffer.byteLength(body), {
+    blobHTTPHeaders: { blobContentType: "application/json; charset=utf-8" }
+  });
+}
+
+function jsonResponse(context, status, body, extraHeaders = {}) {
+  context.res = {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      ...extraHeaders
+    },
+    body
+  };
+}
+
+module.exports = async function (context, req) {
+  try {
+    const method = (req.method || "GET").toUpperCase();
+    const connStr = (process.env.SCHEDULE_STORAGE_CONNECTION || "").trim();
+
+    if (!connStr) {
+      jsonResponse(context, 500, {
+        error: "Missing SCHEDULE_STORAGE_CONNECTION environment variable."
+      });
+      return;
+    }
+
+    if (method === "GET") {
+      const schedule = await readStoredSchedule(connStr);
+      jsonResponse(context, 200, schedule, {
+        "Cache-Control": "no-store, no-cache, must-revalidate"
+      });
+      return;
+    }
+
+    if (method === "POST") {
+      const principal = getClientPrincipal(req);
+      if (!principal) {
+        jsonResponse(context, 401, { error: "Authentication required." });
+        return;
+      }
+      if (!isAdmin(principal)) {
+        jsonResponse(context, 403, { error: "Admin role required to update schedule." });
+        return;
+      }
+
+      const normalizedCollections = normalizeCollections(req.body && req.body.collections);
+      const updatedPayload = {
+        village: "Carmunnock",
+        postcode: "G76",
+        updatedAt: new Date().toISOString(),
+        updatedBy: principal.userDetails || principal.userId || "admin",
+        collections: normalizedCollections
+      };
+
+      await writeStoredSchedule(connStr, updatedPayload);
+      jsonResponse(context, 200, updatedPayload, {
+        "Cache-Control": "no-store, no-cache, must-revalidate"
+      });
+      return;
+    }
+
+    jsonResponse(context, 405, { error: `Method ${method} not allowed.` });
+  } catch (err) {
+    context.log.error("Error in /api/schedule:", err);
+    jsonResponse(context, 500, {
+      error: err && err.message ? err.message : "Unexpected server error in /api/schedule."
+    });
+  }
+};
