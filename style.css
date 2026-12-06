@@ -68,3 +68,8 @@ main{display:flex;flex-direction:column}
 .link-btn{background:none;border:0;color:var(--focus);font:inherit;font-size:.95rem;min-height:44px;padding:0 12px;cursor:pointer;text-decoration:underline}
 .error p{margin:0}
 .error button{margin-top:10px;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#8a1c12;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+body{padding-bottom:env(safe-area-inset-bottom)}
+.tabs{position:sticky;left:auto;right:auto;bottom:0;margin:20px 0 0;z-index:5}
+@media(max-width:719px){.tabs{margin:20px -18px 0}}
+@media(min-width:720px){.tabs{position:static;padding:0;margin:20px 0 0}}
+footer{padding-bottom:24px}
