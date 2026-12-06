@@ -1,36 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Carmunnock Bin Collection Calendar</title>
-  <link rel="stylesheet" href="style.css" />
-  <meta name="description" content="Calendar view of bin collection dates and colours." />
-</head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#14262b"><link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>🗑️</text></svg>"><link rel="stylesheet" href="style.css"><title>Calendar - Carmunnock Bin Collection Reminder</title><meta name="description" content="Bin collection calendar for Carmunnock."></head>
 <body>
-  <header>
-    <img src="https://img.icons8.com/ios-filled/100/ffffff/trash.png" alt="Bin Icon" class="logo" />
-    <h1>Carmunnock Bin Collection Calendar</h1>
-    <nav class="main-nav">
-      <input type="checkbox" id="nav-toggle" class="nav-toggle" />
-      <label for="nav-toggle" class="nav-toggle-label">
-        <span></span>
-      </label>
-      <ul>
-        <li><a href="index.html">Home</a></li>
-        <li><a href="calendar.html">Calendar</a></li>
-      </ul>
-    </nav>
-  </header>
-  <main>
-    <section id="calendarContainer">
-      <h2>Bin Collection Calendar</h2>
-  <div id="visualCalendar"></div>
-    </section>
-  </main>
-  <footer>
-    <p><a href="https://buymeacoffee.com/alexinnes" target="_blank">Say thanks and buy me a coffee 🍵 here</a></p>
-    <p>&copy; 2025 Bin Reminder • Created by Alex I</p>
-  </footer>
-  <script src="script.js"></script>
-  <script src="calendar-scripts.js"></script>
+<div class="wrap">
+<header><h1>Calendar</h1><p>Collection days by month</p></header>
+<main>
+<div class="cal-head"><button id="prev" aria-label="Previous month">‹</button><div class="mid"><h2 id="month" aria-live="polite"></h2><button type="button" id="today" class="link-btn" hidden>Back to this month</button></div><button id="next" aria-label="Next month">›</button></div>
+<div class="grid" id="grid"></div>
+<section class="card"><h2>This month</h2><ul class="list" id="list"></ul></section>
+</main>
+<footer><p><a href="https://buymeacoffee.com/alexinnes" target="_blank" rel="noopener">Say thanks and buy me a coffee 🍵</a></p><p>&copy; 2025 Bin Reminder. Created by Alex I</p></footer>
+</div>
+<nav class="tabs" aria-label="Main"><a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Next up</a><a href="calendar.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Calendar</a></nav>
+<script src="script.js"></script>
+</body>
+</html>

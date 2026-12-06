@@ -1,205 +1,80 @@
-// Wait for DOM before running
-window.addEventListener("DOMContentLoaded", () => {
-  loadSchedule().catch(err => {
-    console.error(err);
-    showFatal("Could not load bin schedule. See console for details.");
-  });
-});
+(() => {
+const TYPES = {Blue:"Paper and cardboard",Green:"General waste",Grey:"Cans and plastics",Brown:"Food and garden waste",Purple:"Glass"};
+const $ = s => document.querySelector(s);
+const pad = (n, l = 2) => String(n).padStart(l, "0");
+const key = d => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+const norm = v => (v == null ? [] : [].concat(v)).map(s => String(s).trim()).filter(Boolean)
+  .map(s => s[0].toUpperCase() + s.slice(1).toLowerCase());
+const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const nextDay = dow => { const d = today(); d.setDate(d.getDate() + (dow - d.getDay() + 7) % 7); return d; };
+const fmt = (d, o) => d.toLocaleDateString("en-GB", o);
+const bin = (c, s) => `<span class="bin ${c.toLowerCase()}"${s ? ` style="--s:${s}px"` : ""} aria-hidden="true"></span>`;
+const label = b => b.map((x, i) => i ? x.toLowerCase() : x).join(" and ") + (b.length > 1 ? " bins" : " bin");
+const fatal = msg => {
+  $(".error")?.remove();
+  const e = document.createElement("div"); e.className = "error"; e.setAttribute("role", "alert");
+  e.innerHTML = `<p>${msg}</p><button type="button">Try again</button>`;
+  e.querySelector("button").onclick = load;
+  ($("main") || document.body).prepend(e);
+};
 
-async function loadSchedule() {
-  const thursdayCard = byId("thursdayCard");
-  const thursdayMsg  = byId("thursdayMessage");
-  const sundayMsg    = byId("sundayMessage");
-
-  if (!thursdayMsg || !sundayMsg) {
-    console.warn("Missing expected elements #thursdayMessage or #sundayMessage.");
+function card(sel, dow, hideIfEmpty) {
+  const el = $(sel), d = nextDay(dow), b = norm(S[key(d)]), n = Math.round((d - today()) / 864e5);
+  if (!b.length) {
+    if (hideIfEmpty) el.hidden = true;
+    else el.querySelector(".body").innerHTML = `<p class="none">No collection listed for ${fmt(d, {day:"numeric", month:"long"})}.</p>`;
+    return {el, d, b};
   }
+  el.hidden = false;
+  el.querySelector(".body").innerHTML =
+    `<p class="date">${n === 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`}<small>${fmt(d, {weekday:"long", day:"numeric", month:"long"})}</small></p>
+     <div class="what"><div class="icons">${b.map(c => bin(c)).join("")}</div>
+     <div><p class="name">${label(b)}</p><p class="desc">${b.map(c => TYPES[c] || c).join(", ")}</p></div></div>`;
+  return {el, d, b};
+}
 
-  // Fetch bins.json (must be in same folder as index.html)
-  let schedule;
-  try {
-    const resp = await fetch("bins.json", { cache: "no-store" });
-    if (!resp.ok) throw new Error(`bins.json fetch failed: ${resp.status} ${resp.statusText}`);
-    schedule = await resp.json();
-  } catch (e) {
-    console.error(e);
-    showFatal("Could not fetch or parse bins.json.");
-    return;
+function home() {
+  const sun = card("#sunday", 0, false), all = [sun, card("#thursday", 4, true)];
+  const soonest = all.filter(c => c.b.length).sort((a, b) => a.d - b.d);
+  all.forEach(c => { c.el.classList.remove("hero"); c.el.style.order = 9; });
+  soonest.forEach((c, i) => c.el.style.order = i);
+  if (soonest[0]) soonest[0].el.classList.add("hero");
+  document.title = sun.b.length ? `Sunday Bin: ${sun.b.join(" & ")} - Carmunnock Bin Collection Reminder` : "Carmunnock Bin Collection Reminder";
+  $("#legend").closest("section").style.order = 20;
+  $("#legend").innerHTML = Object.entries(TYPES).map(([c, t]) =>
+    `<li>${bin(c)}<div><b>${c} bin</b><span>${t}${c === "Brown" ? ` (<a href="https://www.glasgow.gov.uk/gardenwaste">garden waste permit</a> required)` : ""}</span></div></li>`).join("");
+}
+
+let month = today(); month.setDate(1);
+function calendar() {
+  const y = month.getFullYear(), m = month.getMonth(), last = new Date(y, m + 1, 0).getDate(), t = key(today()), now = today();
+  $("#month").textContent = fmt(month, {month:"long", year:"numeric"});
+  $("#today").hidden = y === now.getFullYear() && m === now.getMonth();
+  let cells = "", rows = "";
+  "Mon Tue Wed Thu Fri Sat Sun".split(" ").forEach(w => cells += `<span>${w}</span>`);
+  for (let i = 0; i < (month.getDay() + 6) % 7; i++) cells += `<div class="day blank"></div>`;
+  for (let d = 1; d <= last; d++) {
+    const dt = new Date(y, m, d), b = norm(S[key(dt)]);
+    cells += `<div class="day${key(dt) === t ? " today" : ""}"${b.length ? ` aria-label="${fmt(dt, {day:"numeric", month:"long"})}: ${label(b)}"` : ""}>${d}<i>${b.map(c => `<span class="dot ${c.toLowerCase()}"></span>`).join("")}</i></div>`;
+    if (b.length) rows += `<li><time>${fmt(dt, {weekday:"short", day:"numeric", month:"short"})}</time><span class="dots">${b.map(c => bin(c, 22)).join("")}</span><span>${label(b)}</span></li>`;
   }
+  $("#grid").innerHTML = cells;
+  $("#list").innerHTML = rows || `<li class="none">No collections listed this month.</li>`;
+}
 
-  const today = stripTime(new Date());
-
-  // Compute next Thursday and next Sunday (inclusive: if today is Thu/Sun, use today)
-  const thursdayDate = getNextWeekday(today, 4); // 4 = Thu
-  const sundayDate   = getNextWeekday(today, 0); // 0 = Sun
-
-  const thursdayKey = formatDateUK(thursdayDate);
-  const sundayKey   = formatDateUK(sundayDate);
-
-  // ---- Thursday card ----
-  const thursdayBins = normaliseBins(schedule[thursdayKey]);
-  if (thursdayBins && thursdayBins.length) {
-    if (thursdayCard) thursdayCard.style.display = "block";
-    if (thursdayMsg)  thursdayMsg.innerHTML = renderLine(thursdayKey, thursdayBins);
-  } else {
-    // Fallback: find next Thursday in the JSON within 14 days
-    const fallbackThu = findNextEventFrom(schedule, today, d => d.getDay() === 4, 14);
-    if (fallbackThu) {
-      if (thursdayCard) thursdayCard.style.display = "block";
-      if (thursdayMsg)  thursdayMsg.innerHTML = renderLine(fallbackThu.uk, normaliseBins(fallbackThu.bins));
-    } else if (thursdayCard) {
-      thursdayCard.style.display = "none"; // no upcoming Thursday entry -> hide card
+let S = {};
+function load() {
+  $(".error")?.remove();
+  fetch("bins.json", {cache:"no-cache"}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => {
+    S = j;
+    if ($("#sunday")) home();
+    if ($("#grid")) {
+      $("#prev").onclick = () => { month.setMonth(month.getMonth() - 1); calendar(); };
+      $("#next").onclick = () => { month.setMonth(month.getMonth() + 1); calendar(); };
+      $("#today").onclick = () => { month = today(); month.setDate(1); calendar(); };
+      calendar();
     }
-  }
-
-  // ---- Sunday card ----
-  const sundayBins = normaliseBins(schedule[sundayKey]);
-  if (sundayBins && sundayBins.length) {
-    if (sundayMsg) sundayMsg.innerHTML = renderLine(sundayKey, sundayBins);
-    document.title = `Sunday Bin: ${sundayBins.join(" & ")} - Carmunnock Bin Collection Reminder`;
-  } else {
-    // Fallback: find next Sunday in the JSON within 14 days
-    const fallbackSun = findNextEventFrom(schedule, sundayDate, d => d.getDay() === 0, 14);
-    if (fallbackSun) {
-      if (sundayMsg) sundayMsg.innerHTML = renderLine(fallbackSun.uk, normaliseBins(fallbackSun.bins));
-      document.title = `Sunday Bin: ${normaliseBins(fallbackSun.bins).join(" & ")} - Carmunnock Bin Collection Reminder`;
-    } else if (sundayMsg) {
-      sundayMsg.textContent = `No bin collection scheduled for ${sundayKey}`;
-    }
-  }
+  }).catch(() => fatal("Could not load the bin schedule. Check your connection, then try again."));
 }
-
-/* ---------- helpers ---------- */
-
-function byId(id) { return document.getElementById(id); }
-
-function showFatal(message) {
-  const th = byId("thursdayMessage");
-  const su = byId("sundayMessage");
-  if (th) th.textContent = message;
-  if (su) su.textContent = message;
-}
-
-// Inclusive next weekday: if today is the target, returns today
-function getNextWeekday(baseDate, targetDay) {
-  const d = new Date(baseDate);
-  const diff = (targetDay - d.getDay() + 7) % 7;
-  d.setDate(d.getDate() + diff);
-  return stripTime(d);
-}
-
-function stripTime(d) {
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
-}
-
-// Parse UK date (DD/MM/YYYY) -> Date
-function parseUKDate(uk) {
-  const [dd, mm, yyyy] = uk.split("/").map(Number);
-  return stripTime(new Date(yyyy, mm - 1, dd));
-}
-
-// Format Date -> UK date
-function formatDateUK(date) {
-  const day = String(date.getDate()).padStart(2, "0");
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const year = date.getFullYear();
-  return `${day}/${month}/${year}`;
-}
-
-// Turn value -> array of strings, and normalise each label
-function normaliseBins(value) {
-  if (!value) return null;
-  const list = Array.isArray(value) ? value : [value];
-  return list.map(normaliseLabel).filter(Boolean);
-}
-
-// Normalise label variants like "Grey & Green bins", " blue ", lowercase, etc.
-function normaliseLabel(name) {
-  if (!name) return null;
-  const n = String(name)
-    .toLowerCase()
-    .replace(/\s+bins?$/i, "")   // drop trailing "bin"/"bins"
-    .replace(/\s*&\s*/g, " & ")  // normalise ampersands
-    .replace(/\s+/g, " ")        // collapse spaces
-    .trim();
-
-  // Map combined to canonical display strings
-  if (includesAll(n, "blue", "green"))  return "Blue & Green";
-  if (includesAll(n, "grey", "green"))  return "Grey & Green";
-  if (includesAll(n, "green", "brown") || n.includes("orange (green & brown)")) return "Green & Brown";
-
-  // Singles
-  if (n === "blue")   return "Blue";
-  if (n === "grey")   return "Grey";
-  if (n === "green")  return "Green";
-  if (n === "brown")  return "Brown";
-  if (n === "purple") return "Purple";
-
-  // Fallback: return original (capitalise first letter of each word)
-  return name;
-}
-
-// Build the line HTML for a given date + bins
-function renderLine(ukDate, bins) {
-  return `On <strong>${escapeHtml(ukDate)}</strong>, put out: ${renderBadges(bins)}`;
-}
-
-// Turn array of bin labels into coloured badges
-function renderBadges(bins) {
-  return bins.map(getBinBadge).join(" ");
-}
-
-// Create the right badge (split or solid)
-function getBinBadge(label) {
-  const n = label.toLowerCase();
-
-  // Combined
-  if (n.includes("blue & green"))  return splitBadge("blue", "green", "Blue & Green");
-  if (n.includes("grey & green"))  return splitBadge("grey", "green", "Grey & Green");
-  if (n.includes("green & brown")) return splitBadge("green", "brown", "Green & Brown");
-
-  // Singles
-  if (n === "blue")   return solidBadge("blue",   "Blue");
-  if (n === "grey")   return solidBadge("grey",   "Grey");
-  if (n === "green")  return solidBadge("green",  "Green");
-  if (n === "brown")  return solidBadge("brown",  "Brown");
-  if (n === "purple") return solidBadge("purple", "Purple");
-
-  // Fallback
-  return `<span class="badge">${escapeHtml(label)}</span>`;
-}
-
-function solidBadge(color, label) {
-  return `<span class="badge ${color}">${escapeHtml(label)}</span>`;
-}
-
-function splitBadge(left, right, label) {
-  return `<span class="badge split ${left}-${right}">${escapeHtml(label)}</span>`;
-}
-
-function includesAll(text, ...parts) {
-  return parts.every(p => text.includes(p));
-}
-
-function escapeHtml(s) {
-  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
-/**
- * Find the next event in schedule on/after 'fromDate' that satisfies 'dayPredicate',
- * within 'windowDays' days. Returns { date: Date, uk: string, bins } or null.
- */
-function findNextEventFrom(schedule, fromDate, dayPredicate, windowDays = 14) {
-  // Turn schedule into comparable entries
-  const entries = Object.entries(schedule)
-    .map(([uk, bins]) => ({ uk, date: parseUKDate(uk), bins }))
-    .filter(e => e.date >= fromDate && dayPredicate(e.date))
-    .sort((a, b) => a.date - b.date);
-
-  if (entries.length === 0) return null;
-
-  const limit = new Date(fromDate);
-  limit.setDate(limit.getDate() + windowDays);
-  const within = entries.find(e => e.date <= limit);
-  return within || null;
-}
+load();
+})();

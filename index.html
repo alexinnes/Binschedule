@@ -1,99 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>  
-  <meta charset="UTF-8" />
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1, viewport-fit=cover"
-  />
-  <title>Carmunnock Bin Collection Reminder</title>
-  <link rel="icon" type="image/png" href="https://img.icons8.com/ios-filled/32/2c3e50/trash.png" />
-  <link rel="stylesheet" href="style.css" />
-  <meta name="description" content="See which bins to put out on collection days." />
-</head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#14262b"><link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>🗑️</text></svg>"><link rel="stylesheet" href="style.css"><title>Carmunnock Bin Collection Reminder</title><meta name="description" content="See which bins to put out on collection days."></head>
 <body>
-
-  <header>
-    <img
-      src="https://img.icons8.com/ios-filled/100/ffffff/trash.png"
-      alt="Bin Icon"
-      class="logo"
-    />
-    <h1>Carmunnock Bin Collection Reminder</h1>
-    <nav class="main-nav">
-      <input type="checkbox" id="nav-toggle" class="nav-toggle" />
-      <label for="nav-toggle" class="nav-toggle-label">
-        <span></span>
-      </label>
-      <ul>
-        <li><a href="index.html">Home</a></li>
-        <li><a href="calendar.html">Calendar</a></li>
-      </ul>
-    </nav>
-  </header>
-
-  <main>
-        <!-- Sunday collection card -->
-    <section class="card">
-      <h2>Sunday Collection</h2>
-      <p id="sundayMessage">Loading…</p>
-      <p class="note">ℹ️: Sunday collections are in the morning approx. 0700.</p>
-    </section>
-
-    <!-- Thursday collection card -->
-    <section class="card" id="thursdayCard" style="display:none;">
-      <h2>Thursday Collection</h2>
-      <p id="thursdayMessage">Loading…</p>
-      <p class="note">ℹ️: Thursday collections are every other month.</p>
-    </section>
-
-    <!-- Legend -->
-    <section class="legend">
-      <h3>Bins</h3>
-      <table class="bin-legend-table">
-        <thead>
-          <tr>
-            <th>Bin Color</th>
-            <th>Type</th>
-            <th>Description</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><span class="bin blue"></span></td>
-            <td>Blue Bin</td>
-            <td>Paper/Cardboard</td>
-          </tr>
-          <tr>
-            <td><span class="bin green"></span></td>
-            <td>Green Bin</td>
-            <td>General Waste</td>
-          </tr>
-          <tr>
-            <td><span class="bin grey"></span></td>
-            <td>Grey Bin</td>
-            <td>Cans and Plastics</td>
-          </tr>
-          <tr>
-            <td><span class="bin brown"></span></td>
-            <td>Brown Bin</td>
-            <td>Food and Garden Waste <small>(⚠️ Garden waste requires a <a href="https://www.glasgow.gov.uk/gardenwaste">permit</a>)</small></td>
-          </tr>
-          <tr>
-            <td><span class="bin purple"></span></td>
-            <td>Purple Bin</td>
-            <td>Glass</td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
-  </main>
-
-  <footer>
-    <p><a href="https://buymeacoffee.com/alexinnes" target="_blank">Say thanks and buy me a coffee 🍵 here</a></p>
-    <p>&copy; 2025 Bin Reminder • Created by Alex I</p>
-  </footer>
-
-  <script src="script.js"></script>
+<div class="wrap">
+<header><h1>Carmunnock bins</h1><p>What goes out next</p></header>
+<main>
+<section class="card" id="sunday"><h2>Sunday collection</h2><div class="body"><p class="none">Loading…</p></div>
+<p class="note">Sunday collections are in the morning, around 7am.</p></section>
+<section class="card" id="thursday" hidden><h2>Thursday collection</h2><div class="body"></div>
+<p class="note">Thursday collections happen every other month.</p></section>
+<section class="card"><h2>Which bin is which</h2><ul class="legend" id="legend"></ul></section>
+</main>
+<footer><p><a href="https://buymeacoffee.com/alexinnes" target="_blank" rel="noopener">Say thanks and buy me a coffee 🍵</a></p><p>&copy; 2025 Bin Reminder. Created by Alex I</p></footer>
+</div>
+<nav class="tabs" aria-label="Main"><a href="index.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Next up</a><a href="calendar.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Calendar</a></nav>
+<script src="script.js"></script>
 </body>
 </html>

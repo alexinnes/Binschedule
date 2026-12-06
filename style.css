@@ -1,505 +1,70 @@
-/* ----------------------------
-   Mobile Friendly Navigation
------------------------------ */
-.main-nav {
-  position: relative;
-  margin-top: 12px;
-  text-align: center;
-  width:100%;
-}
-.main-nav ul {
-  list-style: none;
-  top: 10px;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  justify-content: center;
-  gap: 18px;
-}
-.main-nav a {
-  color: #fff;  
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 1.08rem;
-  padding: 8px 16px;
-  border-radius: 6px;
-  transition: background 0.2s, color 0.2s;
-}
-.main-nav a:hover, .main-nav a:focus {
-  background: #fff;
-  color: var(--brand);
-}
-
-/* Hamburger menu for mobile */
-.nav-toggle {
-  display: none;
-}
-.nav-toggle-label {
-  display: none;
-  position: absolute;
-  top: 0;
-  right: 0px;
-  height: 44px;
-  width: 44px;
-  margin-right: 15px;
-  cursor: pointer;
-  z-index: 2;
-}
-.nav-toggle-label span,
-.nav-toggle-label span::before,
-.nav-toggle-label span::after {
-  display: block;
-  background: #fff;
-  height: 4px;
-  width: 28px;
-  border-radius: 2px;
-  position: absolute;
-  left: 8px;
-  transition: all 0.3s;
-}
-.nav-toggle-label span {
-  top: 20px;
-}
-.nav-toggle-label span::before {
-  content: '';
-  top: -10px;
-}
-.nav-toggle-label span::after {
-  content: '';
-  top: 10px;
-}
-
-@media (max-width: 600px) {
-  .main-nav ul {
-    flex-direction: column;
-    background: var(--brand);
-    position: absolute;
-    top: 20px;
-    right: 0;
-    left: 0;
-    display: none;
-    width: 100%;
-    gap: 0;
-    border-radius: 0 0 12px 12px;
-    box-shadow: 0 4px 12px rgba(44,62,80,0.08);
-    padding-bottom: 3px;
-  }
-  .main-nav ul li {
-    margin: 0;
-    border-bottom: 1px solid #2c3e5033;
-    margin-bottom: 3px;
-  }
-  .main-nav ul li:last-child {
-    border-bottom: none;
-    margin-bottom: 3px;
-
-  }
-  .nav-toggle:checked + .nav-toggle-label + ul {
-    display: flex;
-  }
-  .nav-toggle-label {
-    display: block;
-  }
-}
-#calendarContainer h2 {
-  text-align: center;
-  font-size: 1.4rem;
-  margin-bottom: 12px;
-}
-
-#monthSelect {
-  display: block;
-  margin: 0 auto 18px auto;
-  padding: 7px 18px;
-  font-size: 1.08rem;
-  border-radius: 8px;
-  border: 1.5px solid var(--brand);
-  background: #f8fafc;
-  color: var(--brand);
-  box-shadow: 0 2px 8px rgba(44,62,80,0.07);
-  transition: border 0.2s, box-shadow 0.2s;
-}
-#monthSelect:focus {
-  outline: none;
-  border: 2px solid var(--blue);
-  box-shadow: 0 0 0 2px var(--blue);
-}
-@media (max-width: 700px) {
-  .month-view {
-    max-width: 98vw;
-    font-size: 0.95rem;
-  }
-  .month-view th, .month-view td {
-    font-size: 0.92rem;
-    padding: 7px 0 12px 0;
-  }
-}
-
-@media (max-width: 480px) {
-  .month-view {
-    max-width: 100vw;
-    font-size: 0.85rem;
-  }
-  .month-view th, .month-view td {
-    font-size: 0.82rem;
-    padding: 4px 0 8px 0;
-  }
-  #calendarContainer h2 {
-    font-size: 1.1rem;
-  }
-}
-/* ----------------------------
-   Visual Calendar Styles
------------------------------ */
-.month-view {
-  width: 100%;
-  max-width: 520px;
-  margin: 24px auto 0;
-  border-collapse: collapse;
-  background: #fff;
-  border-radius: 14px;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.06);
-  overflow: hidden;
-}
-.month-view th, .month-view td {
-  width: 14.28%;
-  text-align: center;
-  padding: 10px 0 18px 0;
-  font-size: 1.05rem;
-  border: 1px solid #f0f0f0;
-}
-.month-view th {
-  background: var(--brand);
-  color: #fff;
-  font-weight: 600;
-  font-size: 1rem;
-}
-.month-view td {
-  background: #fff;
-  min-height: 60px;
-  vertical-align: top;
-  position: relative;
-  transition: background 0.2s;
-}
-.month-view td.bin-day {
-  background: #eaf6ff;
-  font-weight: 600;
-  border: 2px solid var(--blue);
-  border-radius: 8px;
-}
-.month-view .badge {
-  margin-top: 6px;
-  display: inline-block;
-  font-size: 0.95em;
-  padding: 0.3em 0.7em;
-  border-radius: 999px;
-  font-weight: 700;
-  color: #fff;
-  background: var(--brand);
-  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-}
-#monthSelect {
-  margin: 12px 0 0 0;
-  padding: 4px 8px;
-  font-size: 1rem;
-  border-radius: 6px;
-  border: 1px solid #ccc;
-}
-/* ----------------------------
-   Global layout & typography
------------------------------ */
-:root {
-  --bg: #f4f6f9;
-  --text: #333;
-  --brand: #2c3e50;
-
-  /* Colour tokens for bins */
-  --blue:   #3498db;
-  --green:  #27ae60;
-  --grey:   #7f8c8d;
-  --purple: #8e44ad;
-  --brown:  #8a5a2b; /* new: single Brown + Green & Brown split */
-}
-
-* { box-sizing: border-box; }
-
-html, body { height: 100%; }
-
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial,
-               "Noto Sans", "Helvetica Neue", sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-}
-
-/* ----------------------------
-   Header
------------------------------ */
-header {
-  background: var(--brand);
-  color: #fff;
-  text-align: center;
-  padding-top: 22px;
-  padding-bottom: 44px;
-}
-header .logo {
-  width: 60px;
-  height: auto;
-  display: block;
-  margin: 0 auto 8px;
-}
-header h1 {
-  margin: 6px 0 0;
-  font-size: 1.75rem;
-  font-weight: 700;
-}
-
-/* ----------------------------
-   Main card
------------------------------ */
-.card {
-  background: #fff;
-  max-width: 520px;
-  margin: 28px auto 16px;
-  padding: 22px 20px;
-  border-radius: 14px;
-  box-shadow: 0 6px 14px rgba(0,0,0,0.08);
-  text-align: center;
-}
-.card h2 {
-  margin: 0 0 10px;
-  color: var(--brand);
-  font-size: 1.25rem;
-}
-.card p {
-  font-size: 1.15rem;
-  font-weight: 600;
-  margin: 10px 0 0;
-}
-
-/* ----------------------------
-   Legend
------------------------------ */
-.legend {
-  max-width: 520px;
-  margin: 8px auto 28px;
-  padding: 16px;
-  background: #fff;
-  border-radius: 14px;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.06);
-}
-.legend h3 {
-  margin: 0 0 10px;
-  text-align: center;
-  color: var(--brand);
-  font-size: 1.05rem;
-}
-.legend ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-.legend li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 0;
-}
-.legend .legend-note {
-  margin: 10px 0 0;
-  font-size: 0.92rem;
-  color: #666;
-}
-
-/* Small colour tiles in the legend */
-.legend .bin {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-  display: inline-block;
-  border: 1px solid rgba(0,0,0,0.06);
-}
-
-/* Solid colours (also usable elsewhere) */
-.blue  { background: var(--blue); }
-.green { background: var(--green); }
-.grey  { background: var(--grey); }
-.purple{ background: var(--purple); }
-.brown { background: var(--brown); } /* NEW: single brown */
-
-/* Split legend tiles */
-.legend .bin.split.grey-green {
-  background: linear-gradient(90deg, var(--grey) 0 50%, var(--green) 50% 100%);
-}
-.legend .bin.split.green-brown {
-  background: linear-gradient(90deg, var(--green) 0 50%, var(--brown) 50% 100%);
-}
-.legend .bin.split.blue-green {
-  background: linear-gradient(90deg, var(--blue) 0 50%, var(--green) 50% 100%);
-}
-
-/* ----------------------------
-   Badges for message line
------------------------------ */
-.badge {
-  display: inline-block;
-  padding: 0.42em 0.8em;
-  border-radius: 999px;
-  font-weight: 700;
-  line-height: 1;
-  color: #fff;
-  margin: 0 4px;
-  white-space: nowrap;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-}
-
-/* Solid badge colours */
-.badge.blue   { background: var(--blue); }
-.badge.green  { background: var(--green); }
-.badge.grey   { background: var(--grey); }
-.badge.purple { background: var(--purple); }
-.badge.brown  { background: var(--brown); } /* NEW: single brown badge */
-
-/* Split colour badges */
-.badge.split.grey-green {
-  background: linear-gradient(90deg, var(--grey) 0 50%, var(--green) 50% 100%);
-}
-.badge.split.green-brown {
-  background: linear-gradient(90deg, var(--green) 0 50%, var(--brown) 50% 100%);
-}
-.badge.split.blue-green {
-  background: linear-gradient(90deg, var(--blue) 0 50%, var(--green) 50% 100%);
-}
-
-/* ----------------------------
-   Footer
------------------------------ */
-footer {
-  margin-top: auto;
-  background: var(--brand);
-  color: #fff;
-  text-align: center;
-  padding: 12px 10px;
-  font-size: 0.92rem;
-}
-
-/* ----------------------------
-   Responsive tweaks
------------------------------ */
-@media (max-width: 560px) {
-  .card, .legend {
-    margin-left: 12px;
-    margin-right: 12px;
-  }
-  header h1 { font-size: 1.5rem; }
-  .card p   { font-size: 1.05rem; }
-}
-
-/* High contrast helper */
-@media (prefers-contrast: more) {
-  .card, .legend {
-    box-shadow: 0 0 0 2px rgba(0,0,0,0.12);
-  }
-}
-
-/* ...existing code... */
-footer a {
-  color: #ffffff;
-  text-decoration: underline;
-  transition: color 0.2s;
-}
-footer a:hover,
-footer a:focus {
-  color: #2ecc40; /* or any accent color you prefer */
-}
-/* ...existing code... */
-.legend .bin-legend-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 0 auto;
-}
-.legend .bin-legend-table th,
-.legend .bin-legend-table td {
-  padding: 10px 18px;
-  text-align: left;
-  border: none;
-}
-.legend .bin-legend-table th {
-  background: #f4f6f9;
-  color: var(--brand);
-  font-weight: 600;
-}
-.legend .bin-legend-table td:first-child {
-  width: 36px;
-  text-align: center;
-}
-
-/* ---------------------------
-    Table
-    -------------------------/-- */
-    /* Style for the bin legend table */
-.bin-legend-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 1rem;
-}
-
-.bin-legend-table td {
-  border: 1px solid #ddd;
-  padding: 8px;
-  text-align: left;
-}
-
-.bin-legend-table tr:nth-child(even) {
-  background-color: #f9f9f9;
-}
-
-.bin-legend-table tr:hover {
-  background-color: #f1f1f1;
-}
-
-.bin {
-  display: inline-block;
-  width: 20px;
-  height: 20px;
-  border-radius: 4px;
-}
-
-.bin.blue {
-  background-color: blue;
-}
-
-.bin.green {
-  background-color: green;
-}
-
-.bin.grey {
-  background-color: grey;
-}
-
-.bin.brown {
-  background-color: brown;
-}
-
-.bin.purple {
-  background-color: purple;
-}
-/* Add padding to the first column of the bin legend table */
-.bin-legend-table td:first-child {
-  padding-left: 16px; /* Adjust the value as needed */
-  padding-right:16px;
-}
-
-
-
-/* Adjust the font size for the .note class */
-.card .note {
-  font-size: 0.9rem; /* Slightly smaller text */
-  color: #666; /* Optional: Add a softer color for better readability */
-}
-
-
+:root{--bg:#eef2f0;--surface:#fff;--ink:#14262b;--muted:#5b6d72;--line:#d9e2df;--focus:#1d6fe0;
+--blue:#2f6fd6;--green:#2e9a57;--grey:#808b91;--brown:#8a5a3b;--purple:#8250c8;--r:22px}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1a1d;--surface:#15262a;--ink:#eaf2f0;--muted:#92a8ac;--line:#243b40;--focus:#6aa7ff}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Avenir Next","Segoe UI Variable Text",system-ui,sans-serif;
+padding:env(safe-area-inset-top) 0 calc(88px + env(safe-area-inset-bottom))}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:8px}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px}
+header{padding:22px 0 8px}
+header h1{margin:0;font-size:1.7rem;line-height:1.15;letter-spacing:-.02em}
+header p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
+h2{margin:0;font-size:1.05rem;color:var(--muted);font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin:14px 0}
+.date{margin:2px 0 18px;font-size:1.5rem;font-weight:700;letter-spacing:-.01em}
+.date small{display:block;font-size:.95rem;font-weight:500;color:var(--muted);letter-spacing:0}
+.what{display:flex;align-items:flex-end;gap:16px}
+.icons{display:flex;gap:10px;align-items:flex-end}
+.name{margin:0;font-size:1.25rem;font-weight:700;line-height:1.25}
+.desc{margin:2px 0 0;color:var(--muted)}
+.note{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+.none{margin:6px 0 0;color:var(--muted)}
+.blue{--c:var(--blue)}.green{--c:var(--green)}.grey{--c:var(--grey)}.brown{--c:var(--brown)}.purple{--c:var(--purple)}
+.bin{--s:64px;position:relative;display:inline-block;width:calc(var(--s)*.8);height:var(--s);margin-top:calc(var(--s)*.18);
+background:var(--c,#999);border-radius:4px 4px calc(var(--s)*.14) calc(var(--s)*.14);flex:none}
+.bin::before{content:"";position:absolute;left:-4%;right:-4%;top:calc(var(--s)*-.16);height:calc(var(--s)*.16);
+background:var(--c,#999);filter:brightness(.82);border-radius:4px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c,#999)}
+.legend{list-style:none;margin:10px 0 0;padding:0}
+.legend li{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.legend li:first-child{border-top:0}
+.legend .bin{--s:26px;margin-top:5px}
+.legend b{display:block;line-height:1.3}
+.legend span{color:var(--muted);font-size:.92rem}
+.legend a{color:var(--focus)}
+.error{background:#fde8e6;color:#8a1c12;border-radius:14px;padding:14px 16px;margin:14px 0}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:5}
+.tabs a{flex:1;text-align:center;padding:14px 8px;border-radius:14px;text-decoration:none;font-weight:600;color:var(--muted)}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin:14px 0 6px}
+.cal-head h2{font-size:1.3rem;color:var(--ink)}
+.cal-head button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:1.3rem;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.grid>span{text-align:center;font-size:.8rem;color:var(--muted);padding:6px 0}
+.day{min-height:56px;border-radius:12px;background:var(--surface);border:1px solid var(--line);padding:6px 2px;text-align:center;font-size:.95rem}
+.day.blank{background:none;border:0}
+.day.today{border:2px solid var(--ink);font-weight:700}
+.day i{display:flex;justify-content:center;flex-wrap:wrap;gap:3px;margin-top:5px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list time{min-width:92px;font-weight:600}
+.list .dots{display:flex;gap:4px}
+footer{padding:12px 0 8px;color:var(--muted);font-size:.9rem;text-align:center}
+@media(min-width:720px){body{padding-bottom:40px}
+.tabs{position:static;background:none;border:0;backdrop-filter:none;padding:0;max-width:640px;margin:14px auto 0;padding:0 18px}
+.tabs a{flex:none;padding:10px 20px}}
+@media(prefers-reduced-motion:no-preference){.card{animation:in .35s ease-out both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+main{display:flex;flex-direction:column}
+.hero{background:var(--ink);color:var(--bg);border-color:var(--ink);
+--muted:color-mix(in srgb,var(--bg) 78%,var(--ink));--line:color-mix(in srgb,var(--bg) 25%,var(--ink))}
+.hero .bin{box-shadow:0 0 0 2px var(--bg)}
+.tabs a{display:flex;align-items:center;justify-content:center;gap:8px}
+.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cal-head .mid{text-align:center}
+.link-btn{background:none;border:0;color:var(--focus);font:inherit;font-size:.95rem;min-height:44px;padding:0 12px;cursor:pointer;text-decoration:underline}
+.error p{margin:0}
+.error button{margin-top:10px;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#8a1c12;color:#fff;font:inherit;font-weight:600;cursor:pointer}
