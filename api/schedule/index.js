@@ -2,7 +2,7 @@ const { BlobServiceClient } = require("@azure/storage-blob");
 
 const CONTAINER_NAME = "binschedule";
 const BLOB_NAME = "schedule.json";
-const ALLOWED_BINS = new Set(["green", "blue", "grey", "brown"]);
+const ALLOWED_BINS = new Set(["green", "blue", "grey", "brown", "purple"]);
 
 const DEFAULT_SCHEDULE = {
   village: "Carmunnock",
