@@ -111,6 +111,19 @@ From the repository root, run `.\start-local.ps1` in PowerShell. It starts Azuri
 
 The local API uses Azurite rather than Azure storage. For the admin page, use `/.auth/login/aad` and add the `admin` role in the mock login screen; this does not authenticate against Entra ID. Azurite's API-version check is disabled for local compatibility.
 
+### Import council dates
+
+Set `COUNCIL_UPRN` to the property identifier in the Static Web App's application settings. For local testing, set it in the PowerShell terminal before launching the site:
+
+```powershell
+$env:COUNCIL_UPRN = "<property identifier>"
+.\start-local.ps1
+```
+
+In the admin page, select **Get council dates**. The API reads upcoming dates and bin colours shown on the council's printable calendars for the current and next calendar years; it does not project recurring dates. Dates already in the stored schedule or the current draft are left unchanged, including their bins and notes. New dates are added to the draft only; review them and select **Save Schedule** to persist them. If there are no new dates, the draft and stored schedule are not changed.
+
+Council dates can change, so verify them before saving. Existing dates, including any previously projected dates, are not removed or corrected by the import. The import needs network access to the council website and reports an error if its response cannot be read.
+
 1. **Open the Project**:
    - Open `index.html` in a browser to view the next Sunday and Thursday bin collections.
 

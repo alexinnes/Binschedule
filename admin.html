@@ -275,13 +275,15 @@
   <main class="wrap">
     <div class="toolbar">
       <div class="toolbar-left">
+        <button type="button" id="importCouncilBtn" disabled>Get council dates</button>
         <button type="button" id="addSundayBtn">+ Add Next Sunday</button>
         <button type="button" id="addThuGlassBtn">+ Add Thursday (Purple)</button>
       </div>
       <button type="button" id="pruneOldBtn">Clear Past Dates</button>
     </div>
 
-    <div id="statusBar" class="status-bar"></div>
+    <p class="meta-note">Council calendar dates can change. Review them before saving.</p>
+    <div id="statusBar" class="status-bar" role="status" aria-live="polite"></div>
     <div id="rowsContainer"></div>
 
     <details class="card ref-panel" id="storedJsonDetails">
@@ -471,6 +473,44 @@
       });
     }
 
+    document.getElementById("importCouncilBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("importCouncilBtn");
+      btn.disabled = true;
+      btn.textContent = "Getting council dates...";
+      try {
+        const res = await fetch("/api/council-schedule", { cache: "no-store" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Could not load council dates.");
+        if (!Array.isArray(data.collections) || !data.collections.every((item) =>
+          item && /^\d{4}-\d{2}-\d{2}$/.test(item.date) &&
+          Array.isArray(item.bins) && item.bins.length > 0 &&
+          item.bins.every((bin) => BINS.some((known) => known.id === bin)) &&
+          typeof item.note === "string"
+        )) {
+          throw new Error("Council schedule response is invalid.");
+        }
+
+        const existingDates = new Set([...storedCollections, ...collections].map((item) => item.date));
+        const newItems = data.collections.filter((item) => {
+          if (existingDates.has(item.date)) return false;
+          existingDates.add(item.date);
+          return true;
+        });
+        if (newItems.length === 0) {
+          showStatus("No new dates to add. Existing dates are unchanged.");
+          return;
+        }
+        collections = [...collections, ...newItems].sort((a, b) => a.date.localeCompare(b.date));
+        render();
+        showStatus(`Added ${newItems.length} new ${newItems.length === 1 ? "date" : "dates"} to the draft. Review them against the council calendar before saving.`);
+      } catch (err) {
+        showStatus(err.message || "Could not load council dates.", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Get council dates";
+      }
+    });
+
     document.getElementById("addSundayBtn").addEventListener("click", () => {
       const sundays = collections
         .filter((c) => getWeekdayLabel(c.date) === "Sun")
@@ -586,6 +626,7 @@
             "Last updated " + new Date(data.updatedAt).toLocaleDateString("en-GB");
         }
         render();
+        document.getElementById("importCouncilBtn").disabled = false;
       } catch (err) {
         document.getElementById("storedJsonPreview").textContent = `Could not load stored JSON: ${err.message}`;
         document.getElementById("storedJsonMeta").textContent = "Fetch failed";

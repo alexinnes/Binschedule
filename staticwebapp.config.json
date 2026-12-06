@@ -18,6 +18,11 @@
       "route": "/api/schedule",
       "methods": ["POST"],
       "allowedRoles": ["admin"]
+    },
+    {
+      "route": "/api/council-schedule",
+      "methods": ["GET"],
+      "allowedRoles": ["admin"]
     }
   ],
   "responseOverrides": {

@@ -1,4 +1,5 @@
 const { BlobServiceClient } = require("@azure/storage-blob");
+const { getClientPrincipal } = require("../shared/auth");
 
 const CONTAINER_NAME = "binschedule";
 const BLOB_NAME = "schedule.json";
@@ -17,16 +18,6 @@ const DEFAULT_SCHEDULE = {
     { date: "2027-01-11", bins: ["grey", "brown"], note: "" }
   ]
 };
-
-function getClientPrincipal(req) {
-  const header = req.headers["x-ms-client-principal"];
-  if (!header) return null;
-  try {
-    return JSON.parse(Buffer.from(header, "base64").toString("utf8"));
-  } catch {
-    return null;
-  }
-}
 
 async function streamToString(readable) {
   const chunks = [];
