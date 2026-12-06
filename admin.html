@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin · Carmunnock Bin Schedule</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8F7F4;
+      --surface: #FFFFFF;
+      --surface-subtle: #F1EFEA;
+      --border: #E5E1D8;
+      --text: #1A1D1A;
+      --text-muted: #5C625C;
+      --accent: #1B4332;
+      --green: #15803D;
+      --blue: #1D4ED8;
+      --grey: #374151;
+      --brown: #7C2D12;
+      --danger: #B91C1C;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 96px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(248, 247, 244, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      gap: 12px;
+    }
+    h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 18px;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .actions-top {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    a.link-btn, button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    button.primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 0 14px;
+    }
+    .status-bar {
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .status-bar.ok {
+      display: block;
+      background: #DCFCE7;
+      color: #14532D;
+      border: 1px solid #86EFAC;
+    }
+    .status-bar.err {
+      display: block;
+      background: #FEE2E2;
+      color: #7F1D1D;
+      border: 1px solid #FCA5A5;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      display: grid;
+      gap: 12px;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    input[type="date"], input[type="text"] {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    input[type="date"] {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+    }
+    input[type="text"] {
+      width: 100%;
+    }
+    .bin-toggles {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .bin-check {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+    }
+    .bin-check input { display: none; }
+    .bin-check[data-bin="green"].active { background: #DCFCE7; border-color: var(--green); color: #14532D; }
+    .bin-check[data-bin="blue"].active { background: #DBEAFE; border-color: var(--blue); color: #1E3A8A; }
+    .bin-check[data-bin="grey"].active { background: #E5E7EB; border-color: var(--grey); color: #111827; }
+    .bin-check[data-bin="brown"].active { background: #FFEDD5; border-color: var(--brown); color: #431407; }
+    .del-btn {
+      color: var(--danger);
+      border-color: #FECACA;
+      background: #FEF2F2;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .sticky-save {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(248, 247, 244, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .sticky-save .wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .meta-note {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap header-inner">
+      <div>
+        <h1>Carmunnock Schedule Admin</h1>
+        <div class="sub" id="userLabel">Checking session…</div>
+      </div>
+      <div class="actions-top">
+        <a href="/" class="link-btn">View Site</a>
+        <a href="/.auth/logout?post_logout_redirect_uri=/" class="link-btn">Sign Out</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="toolbar">
+      <button type="button" id="addWeekBtn">+ Add Next Monday (+7d)</button>
+      <button type="button" id="pruneOldBtn">Remove Past Dates</button>
+    </div>
+
+    <div id="statusBar" class="status-bar"></div>
+    <div id="rowsContainer"></div>
+  </main>
+
+  <div class="sticky-save">
+    <div class="wrap">
+      <span class="meta-note" id="lastSavedText">Ready</span>
+      <button type="button" class="primary" id="saveBtn">Save Live Schedule</button>
+    </div>
+  </div>
+
+  <script>
+    const BINS = [
+      { id: "green", label: "Green" },
+      { id: "blue", label: "Blue" },
+      { id: "grey", label: "Grey" },
+      { id: "brown", label: "Brown" }
+    ];
+
+    let collections = [];
+
+    function showStatus(msg, isError = false) {
+      const el = document.getElementById("statusBar");
+      el.textContent = msg;
+      el.className = "status-bar " + (isError ? "err" : "ok");
+    }
+
+    function render() {
+      const container = document.getElementById("rowsContainer");
+      container.innerHTML = "";
+
+      collections.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const top = document.createElement("div");
+        top.className = "card-top";
+
+        const dateInput = document.createElement("input");
+        dateInput.type = "date";
+        dateInput.value = item.date;
+        dateInput.addEventListener("change", (e) => {
+          collections[idx].date = e.target.value;
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "del-btn";
+        delBtn.textContent = "Remove";
+        delBtn.addEventListener("click", () => {
+          collections.splice(idx, 1);
+          render();
+        });
+
+        top.append(dateInput, delBtn);
+
+        const toggles = document.createElement("div");
+        toggles.className = "bin-toggles";
+
+        BINS.forEach((b) => {
+          const active = item.bins.includes(b.id);
+          const lbl = document.createElement("label");
+          lbl.className = "bin-check" + (active ? " active" : "");
+          lbl.dataset.bin = b.id;
+
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = active;
+          cb.addEventListener("change", () => {
+            if (cb.checked) {
+              if (!collections[idx].bins.includes(b.id)) collections[idx].bins.push(b.id);
+            } else {
+              collections[idx].bins = collections[idx].bins.filter((x) => x !== b.id);
+            }
+            lbl.classList.toggle("active", cb.checked);
+          });
+
+          lbl.append(cb, document.createTextNode(b.label));
+          toggles.appendChild(lbl);
+        });
+
+        const noteInput = document.createElement("input");
+        noteInput.type = "text";
+        noteInput.placeholder = "Optional note (e.g. Bank holiday shift)";
+        noteInput.value = item.note || "";
+        noteInput.addEventListener("input", (e) => {
+          collections[idx].note = e.target.value;
+        });
+
+        card.append(top, toggles, noteInput);
+        container.appendChild(card);
+      });
+    }
+
+    document.getElementById("addWeekBtn").addEventListener("click", () => {
+      const sorted = [...collections].sort((a, b) => a.date.localeCompare(b.date));
+      const last = sorted[sorted.length - 1];
+      let nextDate = new Date().toISOString().slice(0, 10);
+      let nextBins = ["green", "blue"];
+
+      if (last && last.date) {
+        const d = new Date(last.date + "T12:00:00Z");
+        d.setUTCDate(d.getUTCDate() + 7);
+        nextDate = d.toISOString().slice(0, 10);
+        nextBins = last.bins.includes("green") ? ["grey", "brown"] : ["green", "blue"];
+      }
+
+      collections.push({ date: nextDate, bins: nextBins, note: "" });
+      render();
+    });
+
+    document.getElementById("pruneOldBtn").addEventListener("click", () => {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      collections = collections.filter((c) => c.date >= todayStr);
+      render();
+    });
+
+    document.getElementById("saveBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("saveBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving…";
+
+      try {
+        const res = await fetch("/api/schedule", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ collections })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Save failed");
+
+        collections = data.collections;
+        render();
+        document.getElementById("lastSavedText").textContent =
+          "Saved " + new Date(data.updatedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+        showStatus("Live schedule updated.");
+      } catch (err) {
+        showStatus(err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Live Schedule";
+      }
+    });
+
+    async function init() {
+      try {
+        const authRes = await fetch("/.auth/me");
+        const authData = await authRes.json();
+        const principal = authData.clientPrincipal;
+        document.getElementById("userLabel").textContent = principal
+          ? `Signed in as ${principal.userDetails}`
+          : "Not signed in";
+      } catch {}
+
+      try {
+        const res = await fetch("/api/schedule");
+        const data = await res.json();
+        collections = Array.isArray(data.collections) ? data.collections : [];
+        if (data.updatedAt) {
+          document.getElementById("lastSavedText").textContent =
+            "Last updated " + new Date(data.updatedAt).toLocaleDateString("en-GB");
+        }
+        render();
+      } catch (err) {
+        showStatus("Could not load current schedule.", true);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "binschedule-api",
+  "version": "1.0.0",
+  "description": "Carmunnock Bin Schedule API",
+  "dependencies": {
+    "@azure/storage-blob": "^12.25.0"
+  }
+}
