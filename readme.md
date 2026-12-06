@@ -97,6 +97,20 @@ This project provides a user-friendly interface for residents of Carmunnock to v
 
 ## How to Use
 
+### Local testing with Azure Static Web Apps
+
+Install Node.js and the API dependencies once:
+
+```powershell
+cd .\api
+npm install --no-package-lock
+cd ..
+```
+
+From the repository root, run `.\start-local.ps1` in PowerShell. It starts Azurite in a separate window and the Static Web Apps CLI in the current terminal. On first run, `npx` may download the tools. Open http://localhost:4280 after the CLI starts. Stop the site with Ctrl+C, then close the Azurite window. Stop any existing local services on ports 4280, 7071 and 10000–10002 before starting.
+
+The local API uses Azurite rather than Azure storage. For the admin page, use `/.auth/login/aad` and add the `admin` role in the mock login screen; this does not authenticate against Entra ID. Azurite's API-version check is disabled for local compatibility.
+
 1. **Open the Project**:
    - Open `index.html` in a browser to view the next Sunday and Thursday bin collections.
 

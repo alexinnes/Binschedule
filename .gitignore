@@ -1,0 +1,23 @@
+# Dependencies and build output
+node_modules/
+lib/
+dist/
+temp/
+release/
+sharepoint/solution/
+*.sppkg
+
+# Local configuration and credentials
+local.settings.json
+.env*
+*.pfx
+*.pem
+*.key
+
+# Local tooling and logs
+.swa/
+*.log
+__azurite_db*__.json
+__blobstorage__/
+__queuestorage__/
+__tablestorage__/

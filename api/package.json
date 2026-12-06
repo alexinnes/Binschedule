@@ -1,8 +1,11 @@
 {
-  "name": "binschedule-api",
+  "name": "carmunnock-bin-schedule-api",
   "version": "1.0.0",
-  "description": "Carmunnock Bin Schedule API",
+  "description": "Azure Functions API for Carmunnock bin collection schedule",
   "dependencies": {
-    "@azure/storage-blob": "^12.25.0"
+    "@azure/storage-blob": "^12.24.0"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }
